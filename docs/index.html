@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>East Africa FX Explorer</title>
+<meta name="description" content="Animated, filterable trendlines of Kenya, Tanzania, Uganda currencies against the US dollar and the euro, June 2000 to 04 December 2026.">
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem('fx-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <p class="eyebrow">Kenya, Tanzania, Uganda · June 2000 – 04 December 2026</p>
+    <h1>East Africa FX Explorer</h1>
+    <p class="sub">How local currencies fare against the US dollar and the euro. Press play, add countries to compare, and change the measure, frequency or period.</p>
+  </div>
+  <button id="theme" class="ghost" aria-label="Toggle light and dark theme">Theme</button>
+</header>
+
+<div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+<div class="layout">
+<aside class="side" aria-label="Filters">
+  <h2 class="sh">Filters</h2>
+  <div class="fg"><span class="lbl">Countries · click to add or remove</span><div id="chips" class="chips" role="group"></div></div>
+  <div class="fg"><span class="lbl">Against</span><div id="bases" class="seg" role="group"></div></div>
+  <div class="fg"><label class="lbl" for="sel-measures">Measure</label><div id="measures"></div></div>
+  <div class="fg"><label class="lbl" for="sel-period">Period</label><div id="period"></div></div>
+  <div class="fg"><label class="lbl" for="sel-freqs">Frequency</label><div id="freqs"></div></div>
+  <div class="fg"><span class="lbl">Aggregate</span><div id="aggs" class="seg" role="group"></div></div>
+  <div class="fg"><label class="check"><input id="log" type="checkbox"> Log scale</label></div>
+  <button id="reset" class="ghost" type="button">Reset filters</button>
+</aside>
+<main>
+  <section id="kpis" class="kpis" aria-live="polite"></section>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" data-tab="trend" aria-selected="true">Trendlines</button>
+    <button role="tab" data-tab="race">Race</button>
+    <button role="tab" data-tab="map">Map</button>
+    <button role="tab" data-tab="heat">Monthly heatmap</button>
+  </nav>
+
+  <section class="card">
+    <div id="tabopts" class="tabopts"></div>
+    <div id="stage" class="stage"></div>
+    <div id="overview" class="overview" aria-label="Drag to choose the period"></div>
+    <div class="play">
+      <button id="play" class="primary">▶ Play</button>
+      <button id="restart" class="ghost" aria-label="Restart" title="Restart">↺</button>
+      <input id="scrub" type="range" min="0" max="1000" value="1000" aria-label="Timeline position">
+      <label class="speed">Speed
+        <select id="speed"><option value="16000">Slow</option><option value="9000" selected>Normal</option><option value="4000">Fast</option></select>
+      </label>
+      <label class="check"><input id="annot" type="checkbox" checked> Annotations</label>
+      <label class="check"><input id="leaders" type="checkbox" checked> Leaders</label>
+    </div>
+    <ol id="events" class="events"></ol>
+    <div id="scorecard" class="scorecard"></div>
+  </section>
+
+  <section class="card notes">
+    <h2>About this data</h2>
+    <div id="about"></div>
+  </section>
+</main>
+</div>
+
+<footer>
+  View-only dashboard · June 2000 – 04 December 2026 · Built with Python (pandas, Jinja2) and D3.
+</footer>
+
+<div id="tip" class="tip" role="status"></div>
+<script>window.__FX__ = {"first":11109,"last":20791,"countries":[{"name":"Kenya","iso":"KE","code":"KES","lon":37.9,"lat":0.2},{"name":"Tanzania","iso":"TZ","code":"TZS","lon":34.9,"lat":-6.4},{"name":"Uganda","iso":"UG","code":"UGX","lon":32.3,"lat":1.4}],"events":[{"d":"2008-09-15","label":"Lehman Brothers collapses","text":"Peak of the global financial crisis; the dollar and euro both swing sharply.","scope":null},{"d":"2011-10-11","label":"Kenya shilling slump, 2011","text":"KES reaches 106.3 per USD (11 Oct 2011), then recovers to about 85 by year-end.","scope":["KE"]},{"d":"2015-06-30","label":"Possible data glitch (TZS, Jun-Jul 2015)","text":"TZS/USD drops from 2207 to 1995 in a day and jumps back to 2238 on 8 Jul. Looks like feed noise; left as supplied.","scope":["TZ"]},{"d":"2020-03-11","label":"COVID-19 declared a pandemic","text":"WHO declares COVID-19 a pandemic; risk-off move out of emerging-market currencies.","scope":null},{"d":"2022-02-24","label":"Russia invades Ukraine","text":"Start of a strong-dollar phase and higher global food and fuel prices.","scope":null},{"d":"2024-02-04","label":"Kenya shilling peak weakness, 2024","text":"KES touches 164.0 per USD (04 Feb 2024), its weakest in this data, then rallies to about 127 by Apr 2024.","scope":["KE"]}],"spikes":[{"country":"Kenya","n":1,"reversed":1,"largest":"02 Jan 2008 (+5.6%)"},{"country":"Tanzania","n":19,"reversed":16,"largest":"08 Jul 2015 (+10.1%)"},{"country":"Uganda","n":13,"reversed":9,"largest":"29 Dec 2000 (+7.4%)"}],"notes":["largest gap between observations: 3 days","implied EUR/USD identical across countries (max spread 1.5e-06); range 0.828-1.599"],"leaders":[{"iso":"KE","name":"Daniel arap Moi","short":"Moi","start":"1978-08-22","end":"2002-12-30","photo":"moi.jpg"},{"iso":"KE","name":"Mwai Kibaki","short":"Kibaki","start":"2002-12-30","end":"2013-04-09","photo":"kibaki.jpg"},{"iso":"KE","name":"Uhuru Kenyatta","short":"Uhuru","start":"2013-04-09","end":"2022-09-13","photo":"uhuru.jpg"},{"iso":"KE","name":"William Ruto","short":"Ruto","start":"2022-09-13","end":null,"photo":"ruto.jpg"},{"iso":"TZ","name":"Benjamin Mkapa","short":"Mkapa","start":"1995-11-23","end":"2005-12-21","photo":"mkapa.jpg"},{"iso":"TZ","name":"Jakaya Kikwete","short":"Kikwete","start":"2005-12-21","end":"2015-11-05","photo":"kikwete.jpg"},{"iso":"TZ","name":"John Magufuli","short":"Magufuli","start":"2015-11-05","end":"2021-03-17","photo":"magufuli.jpg"},{"iso":"TZ","name":"Samia Suluhu Hassan","short":"Samia","start":"2021-03-19","end":null,"photo":"samia.jpg"},{"iso":"UG","name":"Yoweri Museveni","short":"Museveni","start":"1986-01-29","end":null,"photo":"museveni.jpg"}],"geo":null};</script>
+<script src="config.js"></script>
+<script src="vendor/d3.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

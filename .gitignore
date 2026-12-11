@@ -1,0 +1,8 @@
+__pycache__/
+# Private data: never commit these. The source workbook and the Drive upload set stay on your machine.
+private/
+drive_upload/
+*.xlsx
+*.xls
+*.csv
+!config/leaders.csv
