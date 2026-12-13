@@ -68,12 +68,13 @@
 </div>
 
 <footer>
-  View-only dashboard · {{ first }} – {{ last }} · Built with Python (pandas, Jinja2) and D3.
+  View-only dashboard · {{ first }} – {{ last }} · Built with Python (pandas, Jinja2) and D3. <a href="#" id="privacy-link" hidden>Privacy and analytics</a>
 </footer>
 
 <div id="tip" class="tip" role="status"></div>
 <script>window.__FX__ = {{ blob | safe }};</script>
 <script src="config.js"></script>
+<script src="analytics.js"></script>
 <script src="vendor/d3.min.js"></script>
 <script src="app.js"></script>
 </body>

@@ -19,6 +19,7 @@ const leadersOf = iso => LD.filter(l => l.iso === iso);
 const leaderAt = (iso, t) => { let r = null; for (const l of leadersOf(iso)) if (l.t0 <= t) r = l; return r; };
 const LANE_H = 48;
 const $ = s => document.querySelector(s);
+const track = (name, params) => { try { window.fxTrack && window.fxTrack(name, params); } catch (e) {} };   // no-op unless the visitor accepted analytics
 const el = (tag, attrs = {}, kids = []) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) k === 'text' ? n.textContent = v : n.setAttribute(k, v);
@@ -239,9 +240,9 @@ async function switchView(patch) {
   if (!hasView(next.freq, next.agg)) {
     status('Loading ' + FREQ[next.freq].toLowerCase() + ' data…');
     try { await loadView(next.freq, next.agg); status(''); }
-    catch (e) { status(e.message, true); syncControls(); return; }
+    catch (e) { track('data_error', { tab: state.tab }); status(e.message, true); syncControls(); return; }
   }
-  Object.assign(state, patch); syncControls(); refresh(); renderKpis();
+  Object.assign(state, patch); track('view_change', { frequency: state.freq, aggregate: state.agg }); syncControls(); refresh(); renderKpis();
 }
 function buildControls() {
   const chips = $('#chips');
@@ -250,6 +251,7 @@ function buildControls() {
     b.style.setProperty('--c', ccolor(c.iso));
     b.onclick = () => {
       if (state.active.has(c.iso)) { if (state.active.size > 1) state.active.delete(c.iso); } else state.active.add(c.iso);
+      track('country_toggle', { country: c.name, selected: state.active.has(c.iso) });
       if (state.measures.includes('rate') && state.active.size > 1) state.log = true;
       syncControls(); if (state.tab === 'trend') buildStage(); refresh(500); renderKpis(); renderEvents();
     };
@@ -258,13 +260,14 @@ function buildControls() {
   seg($('#bases'), [['USD', 'US dollar'], ['EUR', 'Euro'], ['both', 'Both']], () => state.base, v => { state.base = v; refresh(500); renderKpis(); });
   buildMeasurePicker();
   dropdown($('#period'), 'p', [['Presets', PRESETS], ['Episodes', EPISODES.map(e => ['e' + e[0], e[2]])], ['', [['custom', 'Custom range']]]],
-    () => periodValue(), v => { if (v === 'custom') return; if (v[0] === 'e') { const e = EPISODES.find(q => 'e' + q[0] === v); setRange([Date.parse(e[0]), Date.parse(e[1])]); } else setRange(presetRange(v)); });
+    () => periodValue(), v => { if (v === 'custom') return; track('period_change', { period: v[0] === 'e' ? (EPISODES.find(q => 'e' + q[0] === v) || [0, 0, v])[2] : v }); if (v[0] === 'e') { const e = EPISODES.find(q => 'e' + q[0] === v); setRange([Date.parse(e[0]), Date.parse(e[1])]); } else setRange(presetRange(v)); });
   dropdown($('#freqs'), 'f', [[null, Object.entries(FREQ)]], () => state.freq, v => switchView({ freq: v }));
   seg($('#aggs'), Object.entries(AGG), () => state.agg, v => switchView({ agg: v }));
   $('#log').onchange = e => { state.log = e.target.checked; refresh(600); };
   $('#theme').onclick = () => {
     const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+    track('theme_change', { theme: document.documentElement.dataset.theme });
     try { localStorage.setItem('fx-theme', document.documentElement.dataset.theme); } catch (e) {}
     buildControlsColors(); renderKpis(); redraw(); drawOverview();
   };
@@ -324,6 +327,7 @@ function syncMeasurePicker() {
 }
 function applyMeasures() {
   tween && tween.stop();
+  track('measure_change', { measures: state.measures.join(',') });
   if (!state.measures.some(k => MEAS[k].logOk)) state.log = false;
   syncControls();
   if (state.tab === 'trend') { cur = null; buildStage(); }
@@ -371,10 +375,10 @@ function setTab(t) {
   if (t === 'heat' && !hasView('M', 'end')) {
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
     status('Loading monthly data…');
-    loadView('M', 'end').then(() => { status(''); setTab(t); }, e => { status(e.message, true); setTab('trend'); });
+    loadView('M', 'end').then(() => { status(''); setTab(t); }, e => { track('data_error', { tab: t }); status(e.message, true); setTab('trend'); });
     return;
   }
-  pause(); state.tab = t; state.hover = null; hideTip();
+  pause(); state.tab = t; state.hover = null; hideTip(); track('tab_view', { tab: t });
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   const opts = $('#tabopts'); opts.replaceChildren();
   $('#annot').closest('label').style.display = t === 'trend' ? '' : 'none';
@@ -851,7 +855,7 @@ function buildAbout() {
   try {
     const base = await loadView('W', 'avg');
     T0 = base.t; N0 = base.n; RAW = base.raw; VOL = base.vol; status('');
-  } catch (e) { status(e.message, true); return; }
+  } catch (e) { track('data_error', { tab: 'load' }); status(e.message, true); return; }
   buildControls(); buildAbout(); syncControls();
   cur = targetFrame(); renderKpis();
   setTab('trend');
